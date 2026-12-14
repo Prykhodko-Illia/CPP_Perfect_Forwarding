@@ -1,7 +1,8 @@
 cmake_minimum_required(VERSION 4.1)
 project(assignment_4)
 
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
 
 add_executable(assignment_4 main.cpp
-        my_unique_ptr.cpp)
+        my_unique_ptr.h
+)
