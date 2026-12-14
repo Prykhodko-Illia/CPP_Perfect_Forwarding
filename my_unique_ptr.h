@@ -1,7 +1,5 @@
 #pragma once
-#include <cstdint>
 #include <memory>
-#include <optional>
 
 template<
     class T,
@@ -11,10 +9,10 @@ template<
 private:
     T* object_pointer = nullptr;
 
-    my_unique_ptr(const my_unique_ptr& other) {}
-    my_unique_ptr& operator=(const my_unique_ptr& other) {}
+    my_unique_ptr(const my_unique_ptr& other) = delete;
+    my_unique_ptr& operator=(const my_unique_ptr& other) = delete;
 public:
-    my_unique_ptr(T value) : object_pointer(&value) {}
+    my_unique_ptr(T value) : object_pointer(new T(value)) {}
 
     // rule of five
     ~my_unique_ptr()
@@ -24,26 +22,26 @@ public:
 
     my_unique_ptr(my_unique_ptr&& other)
     {
-        delete object_pointer;
-
-        object_pointer = other.object_pointer;
+        object_pointer = std::move(other.object_pointer);
         other.object_pointer = nullptr;
     }
 
     my_unique_ptr& operator=(my_unique_ptr&& other)
     {
-        delete object_pointer;
-
-        object_pointer = other.object_pointer;
-        other.object_pointer = nullptr;
+        if (this != &other)
+        {
+            delete object_pointer;
+            object_pointer = std::move(other.object_pointer);
+            other.object_pointer = nullptr;
+        }
 
         return *this;
     }
 
     // operator*
-    std::optional<T> operator*()
+    T& operator*()
     {
-        return (object_pointer != nullptr) ? *object_pointer : std::nullopt;
+        return *object_pointer;
     }
 
     // get, detach, reset
@@ -64,13 +62,13 @@ public:
 
     void reset(std::nullptr_t = nullptr)
     {
-        delete object_pointer[];
+        delete object_pointer;
         object_pointer = nullptr;
     }
 
     void reset(T* pointer)
     {
-        delete object_pointer[];
+        delete object_pointer;
         object_pointer = pointer;
     }
 };
