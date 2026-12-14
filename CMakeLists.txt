@@ -3,6 +3,4 @@ project(assignment_4)
 
 set(CMAKE_CXX_STANDARD 23)
 
-add_executable(assignment_4 main.cpp
-        my_unique_ptr.h
-)
+add_executable(assignment_4 main.cpp)

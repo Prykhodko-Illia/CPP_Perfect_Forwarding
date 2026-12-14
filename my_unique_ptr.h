@@ -1,5 +1,7 @@
 #pragma once
 #include <memory>
+#include <type_traits>
+#include <utility>
 
 template<
     class T,
@@ -9,10 +11,12 @@ template<
 private:
     T* object_pointer = nullptr;
 
-    my_unique_ptr(const my_unique_ptr& other) = delete;
-    my_unique_ptr& operator=(const my_unique_ptr& other) = delete;
 public:
-    my_unique_ptr(T value) : object_pointer(new T(value)) {}
+    my_unique_ptr() = default;
+    template<class U>
+        requires (!std::is_same_v<std::remove_cvref_t<U>, my_unique_ptr>)
+    my_unique_ptr(U&& value)
+        : object_pointer(new T(std::forward<U>(value))) {}
 
     // rule of five
     ~my_unique_ptr()
@@ -20,9 +24,12 @@ public:
         delete object_pointer;
     }
 
+    my_unique_ptr(const my_unique_ptr& other) = delete;
+    my_unique_ptr& operator=(const my_unique_ptr& other) = delete;
+
     my_unique_ptr(my_unique_ptr&& other)
     {
-        object_pointer = std::move(other.object_pointer);
+        object_pointer = other.object_pointer;
         other.object_pointer = nullptr;
     }
 
@@ -31,7 +38,7 @@ public:
         if (this != &other)
         {
             delete object_pointer;
-            object_pointer = std::move(other.object_pointer);
+            object_pointer = other.object_pointer;
             other.object_pointer = nullptr;
         }
 
@@ -39,7 +46,7 @@ public:
     }
 
     // operator*
-    T& operator*()
+    T& operator*() const
     {
         return *object_pointer;
     }
@@ -68,7 +75,10 @@ public:
 
     void reset(T* pointer)
     {
-        delete object_pointer;
-        object_pointer = pointer;
+        if (pointer != object_pointer)
+        {
+            delete object_pointer;
+            object_pointer = pointer;
+        }
     }
 };
