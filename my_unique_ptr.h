@@ -18,7 +18,17 @@ private:
     T* alloc(U&& value)
     {
         T* temp = traits::allocate(m_allocator, 1);
-        traits::construct(m_allocator, temp, std::forward<U>(value));
+        try
+        {
+            traits::construct(m_allocator, temp, std::forward<U>(value));
+        }
+        catch (...)
+        {
+            traits::deallocate(m_allocator, object_pointer, 1);
+            object_pointer = nullptr;
+            throw;
+        }
+
         return temp;
     }
 
