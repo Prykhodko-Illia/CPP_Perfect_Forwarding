@@ -14,18 +14,12 @@ private:
     [[no_unique_address]] Allocator m_allocator;
     using traits = std::allocator_traits<Allocator>;
 
-    void alloc(T object)
+    template<class U>
+    T* alloc(U&& value)
     {
-        object_pointer = traits::allocate(m_allocator, 1);
-        traits::construct(m_allocator, object_pointer);
-        *object_pointer = object;
-    }
-
-    void alloc(T* ptr)
-    {
-        object_pointer = traits::allocate(m_allocator, 1);
-        traits::construct(m_allocator, object_pointer);
-        object_pointer = ptr;
+        T* temp = traits::allocate(m_allocator, 1);
+        traits::construct(m_allocator, temp, std::forward<U>(value));
+        return temp;
     }
 
     void destroy()
@@ -34,6 +28,7 @@ private:
         {
             traits::destroy(m_allocator, object_pointer);
             traits::deallocate(m_allocator, object_pointer, 1);
+            object_pointer = nullptr;
         }
     }
 public:
@@ -41,8 +36,8 @@ public:
 
     template<class U>
         requires (!std::is_same_v<std::remove_cvref_t<U>, my_unique_ptr>)
-    my_unique_ptr(U&& value)
-        : object_pointer(alloc(T(std::forward<U>(value)))) {}
+    explicit my_unique_ptr(U&& value)
+        : object_pointer(alloc(std::forward<U>(value))) {}
 
     // rule of five
     ~my_unique_ptr()
@@ -64,7 +59,7 @@ public:
         if (this != &other)
         {
             destroy();
-            alloc(other.object_pointer);
+            object_pointer = other.object_pointer;
             other.object_pointer = nullptr;
         }
 
@@ -96,7 +91,6 @@ public:
     void reset(std::nullptr_t = nullptr)
     {
         destroy();
-        object_pointer = nullptr;
     }
 
     void reset(T* pointer)

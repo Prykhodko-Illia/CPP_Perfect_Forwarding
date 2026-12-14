@@ -11,5 +11,7 @@ int main()
     printptr(my_ptr_a);
     printptr(my_ptr_b);
 
+    my_unique_ptr<int> my_ptr_c(67);
+    printptr(my_ptr_c);
     return 0;
 }
